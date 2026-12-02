@@ -1,0 +1,34 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f5f7f5;
+    color: #26352c;
+}
+
+header {
+    background-color: white;
+    padding: 16px;
+    text-align: center;
+}
+
+main {
+    padding: 0 40px;
+}
+.meal-plan-tabs .btn.active {
+    background: white;
+    color: #198754;
+    border: 2px solid #198754;
+    border-bottom-color: white;
+}
+
+.meal-plan-tabs .btn:not(.active) {
+    background: #F1F3F2;
+    color: #4A5B50;
+    border-bottom: 2px solid #198754;
+}
+
+@media (max-width: 767px) {
+    main {
+        padding: 0 16px;
+    }
+}

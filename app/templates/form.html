@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container py-4">
+<div class="row justify-content-center mb-4">
+    <div class="col-lg-7 bg-success-subtle border border-success text-center p-2">
+        <h6 class="text-success fw-bold">How it works</h6>
+
+        <div class="row">
+            <div class="col-md-4">1. Complete your User Profile</div>
+            <div class="col-md-4">2. Analyze your data</div>
+            <div class="col-md-4">3. Choose your meal plan</div>
+        </div>
+    </div>
+</div>
+    <h3>User Profile</h3>
+
+    <form method="post" id="nutritionForm">
+        {% csrf_token %}
+
+        <h5 class="fw-bold text-success">Personal Information</h5>
+        <p>
+            This information is used to calculate your estimated daily energy requirements (TDEE)
+            and Body Mass Index (BMI). BMI is provided for reference only and does not affect recommendations.
+        </p>
+
+        <div class="row g-3">
+            <div class="col-md-6">{{ form.age.as_field_group }}</div>
+            <div class="col-md-6">{{ form.sex.as_field_group }}</div>
+            <div class="col-md-6">{{ form.weight_kg.as_field_group }}</div>
+            <div class="col-md-6">{{ form.height_cm.as_field_group }}</div>
+            <div class="col-md-6">{{ form.activity_level.as_field_group }}</div>
+        </div>
+
+        <hr>
+
+        <h5 class="fw-bold text-success">Laboratory Results</h5>
+        <p>
+            Enter at least one laboratory result. Some results affect which nutrients are considered
+            in your recommendations. These values are not used to diagnose medical conditions.
+        </p>
+
+        {% if form.non_field_errors %}
+            <div class="text-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                {{ form.ferritin.as_field_group }}
+                <p class="small text-muted">Below 15 ng/mL: Iron will be considered in the recommendations.</p>
+            </div>
+            <div class="col-md-6">
+                {{ form.vitamin_d.as_field_group }}
+                <p class="small text-muted">Below 20 ng/mL: Vitamin D will be considered in the recommendations.</p>
+            </div>
+            <div class="col-md-6">
+                {{ form.vitamin_b12.as_field_group }}
+                <p class="small text-muted">Below 200 pg/mL: Vitamin B12 will be considered in the recommendations.</p>
+            </div>
+            <div class="col-md-6">
+                {{ form.folate.as_field_group }}
+                <p class="small text-muted">At or below 3 ng/mL: Folate will be considered in the recommendations.</p>
+            </div>
+            <div class="col-md-6">
+                {{ form.ldl.as_field_group }}
+                <p class="small text-muted">At or above 100 mg/dL: Linoleic acid (LA) will be considered in the recommendations.</p>
+            </div>
+            <div class="col-md-6">
+                {{ form.triglycerides.as_field_group }}
+                <p class="small text-muted">At or above 150 mg/dL: Omega-3 fats EPA and DHA will be considered in the recommendations.</p>
+            </div>
+            <div class="col-md-6">
+                {{ form.hba1c.as_field_group }}
+                <p class="small text-muted">At or above 5.7%: Fiber will be considered in the recommendations.</p>
+            </div>
+        </div>
+
+        <hr>
+
+        <h5 class="fw-bold text-success">Dietary Restrictions</h5>
+        <p>
+            Select any allergies or dietary restrictions. Dietary restrictions are checked using ingredient and food names. The system cannot guarantee that recommended foods and recipes are free from allergens.
+        </p>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <h6>Allergies</h6>
+                {% for checkbox in form.allergies %}
+                    <div class="form-check">
+                        {{ checkbox.tag }}
+                        <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                    </div>
+                {% endfor %}
+                {{ form.allergies.errors }}
+            </div>
+            <div class="col-md-6">
+                <h6>Diet</h6>
+                {% for checkbox in form.diets %}
+                    <div class="form-check">
+                        {{ checkbox.tag }}
+                        <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                    </div>
+                {% endfor %}
+                {{ form.diets.errors }}
+            </div>
+        </div>
+
+        <hr>
+
+        <h5 class="fw-bold text-success">Food Preferences</h5>
+        <p>
+            Choose the types of food you prefer. Your selections will be considered
+            when ranking foods and recipes.
+        </p>
+
+        <div class="row">
+            {% for checkbox in form.preferred_categories %}
+                <div class="col-6 col-md-4">
+                    <div class="form-check">
+                        {{ checkbox.tag }}
+                        <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        {{ form.preferred_categories.errors }}
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success">Generate Meal Plans</button>
+        </div>
+    </form>
+</div>
+
+<div class="modal" id="loadingModal" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-success" role="status"></div>
+                <h5>Preparing your recommendations...</h5>
+                <p>Evaluating recipes and checking available meal combinations.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("nutritionForm").addEventListener("submit", function () {
+        const modal = new bootstrap.Modal(document.getElementById("loadingModal"));
+        modal.show();
+        this.querySelector("button[type='submit']").disabled = true;
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+<h3 id="food-ranking">Your Food Ranking</h3>
+<p>
+    Foods are ranked according to the active nutritional criteria and your preferences.
+    If a meal plan supplies less energy than your estimated TDEE, this list may help you
+    explore foods to add. Scores do not measure calories or prescribe serving sizes.
+</p>
+
+{% if food_rankings %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead class="table-success">
+                <tr>
+                    <th>Rank</th>
+                    <th>Food</th>
+                    <th>Energy (kcal/100 g)</th>
+                    <th>SAW score</th>
+                    <th>Explanation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for food in food_rankings|slice:":20" %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ food.food_name }}</td>
+                        <td>
+                            {% if food.energy_kcal_100g is not None %}
+                                {{ food.energy_kcal_100g|floatformat:0 }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>{{ food.score|floatformat:4 }}</td>
+                        <td>
+                            {% if food.explanation %}
+                                <details>
+                                    <summary>Why recommended?</summary>
+                                    <p>{{ food.explanation.why }}</p>
+                                </details>
+
+                                <details>
+                                    <summary>How calculated?</summary>
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Criterion</th>
+                                                <th>Value</th>
+                                                <th>Weight</th>
+                                                <th>Weighted value</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for criterion in food.explanation.calculation.criteria %}
+                                                <tr>
+                                                    <td>{{ criterion.name }}</td>
+                                                    <td>{{ criterion.value|floatformat:4 }}</td>
+                                                    <td>{{ criterion.weight|floatformat:4 }}</td>
+                                                    <td>{{ criterion.weighted_value|floatformat:4 }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                    <p>
+                                        <strong>Final SAW score:</strong>
+                                        {{ food.explanation.calculation.score|floatformat:4 }}
+                                    </p>
+                                </details>
+                            {% else %}
+                                <span>Not available</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p>No food recommendations are available for the selected criteria.</p>
+{% endif %}

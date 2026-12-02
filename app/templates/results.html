@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container py-5">
+    <h3>Your Recommendations</h3>
+    {% include "user_summary.html" %}
+    <hr>
+    {% include "mealplans.html" %}
+    <hr>
+    {% include "food_ranking.html" %}
+    <a href="{% url 'user_form' %}" class="btn btn-outline-secondary">Back to Form</a>
+</div>
+
+<form id="pdfForm" method="post" action="{% url 'download_mealplan' %}">
+    {% csrf_token %}
+    <input type="hidden" name="content" id="pdfContent">
+</form>
+
+{% endblock %}

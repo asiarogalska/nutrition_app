@@ -1,0 +1,27 @@
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="border p-3">
+            <h6>Estimated Daily Energy Expenditure (TDEE)</h6>
+            <h3 class="fw-semibold text-success">{{ tdee|floatformat:0 }} kcal</h3>
+            <p class="small text-muted">Estimated requirements for maintaining current body weight (with no goal of changing weight).</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="border p-3">
+            <h6>Body Mass Index (BMI)</h6>
+            <h3 class="fw-semibold text-success">{{ bmi|floatformat:1 }} kg/m²</h3>
+            <p class="small text-muted">An indicator based on weight and height (BMI), meant only for initial assessment, not a diagnosis.</p>
+        </div>
+    </div>
+</div>
+{% if bmi < 18.5 %}
+    <div class="alert alert-warning">
+        <strong>NOTE:</strong> Your BMI is below the normal range.
+        The recommended meal plans may not be suitable for you.
+    </div>
+{% elif bmi >= 25 %}
+    <div class="alert alert-warning">
+        <strong>NOTE:</strong> Your BMI is above the normal range.
+        The recommended meal plans may not be suitable for you.
+    </div>
+{% endif %}

@@ -1,0 +1,155 @@
+<h3>Recommended Meal Plans</h3>
+{% if mealplans %}
+    <p>
+        You have {{ mealplans|length }} meal plans available.
+        {% if mealplans|length > 1 %}Tap a plan to explore the meals and why it was recommended.{% endif %}
+    </p>
+
+    {% if mealplans|length > 1 %}
+    <div class="row g-0 meal-plan-tabs" role="tablist">
+        {% for plan in mealplans %}
+            <div class="{% if mealplans|length == 2 %}col-md-6{% else %}col-md-4{% endif %}">
+                <button type="button"
+                    class="btn btn-outline-success rounded-0 w-100 {% if forloop.first %}active{% endif %}"
+                    id="plan-tab-{{ forloop.counter }}"
+                    data-bs-toggle="tab"
+                    data-bs-target="#plan-{{ forloop.counter }}"
+                    role="tab"
+                    aria-controls="plan-{{ forloop.counter }}"
+                    aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+                <span class="d-block"><strong>Plan {{ forloop.counter }}</strong></span>
+                <span class="d-block">{{ plan.name }}</span>
+            </button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+ 
+<div class="tab-content border border-success border-2 {% if mealplans|length > 1 %}border-top-0{% endif %}">
+    {% for plan in mealplans %}
+        <div class="tab-pane meal-plan-column bg-body {% if forloop.first %}show active{% endif %}"
+             id="plan-{{ forloop.counter }}" role="tabpanel"
+             {% if mealplans|length > 1 %}aria-labelledby="plan-tab-{{ forloop.counter }}"{% endif %}>
+            <section class="p-3">
+                <h5>Meals</h5>
+
+                <div class="row g-3 mb-4">
+                    {% for meal_type, meal in plan.meals.items %}
+                        <div class="col-lg-4">
+                            <section class="border h-100">
+                                <div class="border-bottom p-3 d-flex justify-content-between align-items-center"
+                                     style="background-color: {% if meal_type|lower == 'breakfast' %}#CFE2FF{% elif meal_type|lower == 'lunch' %}#9EC5FE{% elif meal_type|lower == 'dinner' %}#6EA8FE{% else %}#F8F9FA{% endif %};">
+                                    <h5 class="text-capitalize mb-0">{{ meal_type }}</h5>
+                                    <span class="energy-entry" data-meal="{{ meal_type }}" data-kcal="{{ meal.energy_kcal }}">
+                                        {{ meal.energy_kcal|floatformat:0 }} kcal
+                                    </span>
+                                </div>
+
+                                <div class="p-3">
+                                    <p><strong>{{ meal.recipe_name }}</strong></p>
+                                    <details ontoggle="this.querySelector('summary').textContent = this.open ? 'Hide recipe details' : 'Show recipe details'">
+                                        <summary class="btn btn-outline-success rounded-0">Show recipe details</summary>
+
+                                        <h6 class="fw-bold">Ingredients</h6>
+                                        <ul>
+                                            {% for ingredient in meal.ingredients %}
+                                                <li class="print-ingredient"
+                                                    data-name="{{ ingredient.name }}"
+                                                    data-quantity="{{ ingredient.quantity }}"
+                                                    data-unit="{{ ingredient.unit }}">
+                                                    {{ ingredient.name }} - {{ ingredient.quantity|floatformat:0 }} {{ ingredient.unit }}
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+
+                                        <h6 class="fw-bold">Instructions</h6>
+                                        <p>{{ meal.instructions|linebreaksbr }}</p>
+                                    </details>
+                                </div>
+                            </section>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-4">
+                        <div class="border bg-success-subtle p-3">
+                            <h4 class="text-success fw-bold">Total energy: {{ plan.total_energy_kcal|floatformat:0 }} kcal</h4>
+                            <p>Meal plan score: {{ plan.average_saw_score|floatformat:3 }}</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="energy-chart" data-tdee="{{ tdee }}">
+                            <h5>Daily energy distribution</h5>
+                            <div class="position-relative pt-3 mb-2">
+                                <div class="progress rounded-0" style="height: 12px; background-color: #DCDCDC;"></div>
+
+                                <div class="position-absolute border-start border-dark"
+                                    style="left: 83.33%; bottom: 0; height: 12px;">
+                                    <span class="position-absolute bottom-100 translate-middle-x">TDEE</span>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-3">
+                                <span><span style="display:inline-block; width:10px; height:10px; background:#CFE2FF;"></span> Breakfast</span>
+                                <span><span style="display:inline-block; width:10px; height:10px; background:#9EC5FE;"></span> Lunch</span>
+                                <span><span style="display:inline-block; width:10px; height:10px; background:#6EA8FE;"></span> Dinner</span>
+                                <span class="energy-gap-label"></span>
+                            </div>
+                            {% if plan.total_energy_kcal < tdee %}
+                                <p>
+                                    This meal plan provides fewer calories than your estimated daily energy needs (TDEE).
+                                    <a href="#food-ranking" class="link-success">Go to Your Food Ranking</a>
+                                    to explore additional foods.
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button type="button" class="btn btn-success rounded-0" onclick="saveMealPlan(this)">
+                        Download Plan {{ forloop.counter }} as PDF
+                    </button>
+                    <p>Includes recipes and shopping list.</p>
+                </div>
+
+                <hr>
+                <h5>Recommendation analysis</h5>
+                {% include "explanations.html" %}
+            </section>
+            
+            <div class="print-only-plan d-none">
+                <h2>{{ plan.name }} - Daily Meal Plan</h2>
+                {% for meal_type, meal in plan.meals.items %}
+                    <section>
+                        <h3 class="text-capitalize">{{ meal_type }} - {{ meal.recipe_name }}</h3>
+                        <p><strong>Energy:</strong> {{ meal.energy_kcal|floatformat:0 }} kcal</p>
+
+                        <h6 class="fw-bold">Ingredients</h6>
+                        <ul>
+                            {% for ingredient in meal.ingredients %}
+                                <li class="print-ingredient"
+                                    data-name="{{ ingredient.name }}"
+                                    data-quantity="{{ ingredient.quantity }}"
+                                    data-unit="{{ ingredient.unit }}">
+                                    {{ ingredient.name }} - {{ ingredient.quantity|floatformat:0 }} {{ ingredient.unit }}
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        <h6 class="fw-bold">Instructions</h6>
+                        <p>{{ meal.instructions|linebreaksbr }}</p>
+                    </section>
+                {% endfor %}
+
+                <section class="shopping-list border-top">
+                    <h3>Shopping List</h3>
+                    <ul class="shopping-items"></ul>
+                </section>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% else %}
+    <p class="border p-3">No suitable meal plans were found in the available recipe sets.</p>
+{% endif %}
